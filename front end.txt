@@ -1,0 +1,53 @@
+import React, { useState, useEffect } from 'react';
+import { ethers } from 'ethers';
+
+// Replace with your deployed contract address and ABI
+const CONTRACT_ADDRESS = "0xYourContractAddressHere";
+const ABI = [ /* Paste your Contract ABI here */ ];
+
+function App() {
+  const [incidents, setIncidents] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  async function fetchIncidents() {
+    if (typeof window.ethereum !== 'undefined') {
+      const provider = new ethers.BrowserProvider(window.ethereum);
+      const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
+      try {
+        const data = await contract.getAllIncidents();
+        setIncidents(data);
+      } catch (err) {
+        console.error("Error fetching data:", err);
+      }
+    }
+  }
+
+  useEffect(() => { fetchIncidents(); }, []);
+
+  return (
+    <div className="min-h-screen bg-slate-900 text-white p-8">
+      <header className="mb-10 flex justify-between items-center border-b border-slate-700 pb-5">
+        <h1 className="text-3xl font-bold text-orange-500">🇮🇳 Bharat Cyber Feed</h1>
+        <button onClick={fetchIncidents} className="bg-blue-600 px-4 py-2 rounded">Refresh Feed</button>
+      </header>
+
+      <div className="grid gap-4">
+        {incidents.map((incident, index) => (
+          <div key={index} className="bg-slate-800 p-6 rounded-lg border-l-4 border-red-500 shadow-xl">
+            <div className="flex justify-between">
+              <span className="font-mono text-xs text-slate-400">ID: #{incident.id.toString()}</span>
+              <span className="text-xs bg-red-900 text-red-200 px-2 py-1 rounded">{incident.location}</span>
+            </div>
+            <h3 className="text-xl font-bold mt-2">{incident.threatType}</h3>
+            <p className="text-slate-300 mt-1">{incident.description}</p>
+            <div className="mt-4 text-sm text-slate-500 italic">
+              Logged on: {new Date(Number(incident.timestamp) * 1000).toLocaleString()}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default App;

@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.19;
+
+contract IncidentLogs {
+    struct Incident {
+        uint256 id;
+        string threatType; // e.g., Phishing, DDoS, Ransomware
+        string description;
+        string location;    // e.g., Maharashtra, Delhi
+        uint256 timestamp;
+        address reportedBy;
+    }
+
+    Incident[] public incidents;
+    event NewIncident(uint256 id, string threatType, string location, uint256 timestamp);
+
+    function reportIncident(string memory _threatType, string memory _description, string memory _location) public {
+        uint256 incidentId = incidents.length;
+        incidents.push(Incident(
+            incidentId,
+            _threatType,
+            _description,
+            _location,
+            block.timestamp,
+            msg.sender
+        ));
+        emit NewIncident(incidentId, _threatType, _location, block.timestamp);
+    }
+
+    function getAllIncidents() public view returns (Incident[] memory) {
+        return incidents;
+    }
+}
